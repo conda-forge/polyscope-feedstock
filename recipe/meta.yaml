@@ -25,6 +25,7 @@ requirements:
     - {{ compiler('cxx') }}
     - cmake >=3.16
     - ninja
+    - make  # [unix]
   host:
     - python
     - pip
