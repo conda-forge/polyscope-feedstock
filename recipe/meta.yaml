@@ -14,7 +14,7 @@ build:
   skip: true  # [py<310]
   # Target polyscope_bindings only so nanobind stubgen doesn't try to import the
   # target .so during cross-compilation (e.g. osx_arm64 built on osx_64).
-  script: {{ PYTHON }} -m pip install . -vv --no-build-isolation --no-deps --config-settings=cmake.targets=polyscope_bindings
+  script: {{ PYTHON }} -m pip install . -vv --no-build-isolation --no-deps --config-settings=build.targets=polyscope_bindings
 
 requirements:
   build:
