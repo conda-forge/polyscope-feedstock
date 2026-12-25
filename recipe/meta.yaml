@@ -14,7 +14,11 @@ build:
   skip: true  # [py<310]
   # Target polyscope_bindings only so nanobind stubgen doesn't try to import the
   # target .so during cross-compilation (e.g. osx_arm64 built on osx_64).
-  script: {{ PYTHON }} -m pip install . -vv --no-build-isolation --no-deps --config-settings=build.targets=polyscope_bindings
+  # On Linux, conda-forge's older glibc sysroot needs _GNU_SOURCE for GLFW 3.5.1's
+  # strict -std=c99 compilation of posix_time.c (CLOCK_MONOTONIC / clock_gettime).
+  script:
+    - export CFLAGS="${CFLAGS} -D_GNU_SOURCE"  # [linux]
+    - {{ PYTHON }} -m pip install . -vv --no-build-isolation --no-deps --config-settings=build.targets=polyscope_bindings
 
 requirements:
   build:
