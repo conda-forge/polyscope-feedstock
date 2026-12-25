@@ -16,8 +16,11 @@ build:
   # target .so during cross-compilation (e.g. osx_arm64 built on osx_64).
   # On Linux, conda-forge's older glibc sysroot needs _GNU_SOURCE for GLFW 3.5.1's
   # strict -std=c99 compilation of posix_time.c (CLOCK_MONOTONIC / clock_gettime).
+  # On macOS, break conda's hardlink on clang-* binaries so dyld doesn't randomly
+  # resolve @loader_path to miniforge3/pkgs/clang-*/bin (missing libclang-cpp).
   script:
     - export CFLAGS="${CFLAGS} -D_GNU_SOURCE"  # [linux]
+    - for f in "${BUILD_PREFIX}"/bin/clang*; do if [ -f "$f" ] && [ ! -L "$f" ]; then cp -p "$f" "$f.tmp" && mv -f "$f.tmp" "$f"; fi; done  # [osx]
     - {{ PYTHON }} -m pip install . -vv --no-build-isolation --no-deps --config-settings=build.targets=polyscope_bindings
 
 requirements:
