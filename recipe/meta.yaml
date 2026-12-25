@@ -1,19 +1,20 @@
 {% set name = "polyscope" %}
-{% set version = "2.3.0" %}
+{% set version = "2.7.0" %}
 
 package:
   name: {{ name|lower }}
   version: {{ version }}
 
 source:
-  url: https://pypi.io/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
-  sha256: 41f2f4f02c1feb14475e8293c257690cf2f2f64ac2683ef7b8844dfabd9f44a0
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  sha256: a530ce6fed1a2a793cd46f922faa30ca828dbb649327133c2b0f218352efb1c2
 
 build:
   number: 0
-  script:
-    - {{ PYTHON }} setup.py bdist_wheel --exclude-arch
-    - {{ PYTHON }} -m pip install -f dist polyscope=={{ version }}
+  skip: true  # [py<310]
+  # Target polyscope_bindings only so nanobind stubgen doesn't try to import the
+  # target .so during cross-compilation (e.g. osx_arm64 built on osx_64).
+  script: {{ PYTHON }} -m pip install . -vv --no-build-isolation --no-deps --config-settings=cmake.targets=polyscope_bindings
 
 requirements:
   build:
@@ -22,17 +23,14 @@ requirements:
     - {{ compiler('c') }}
     - {{ stdlib("c") }}
     - {{ compiler('cxx') }}
-    - cmake
-    - make
-    - {{ cdt('mesa-libgl-devel') }}  # [linux]
-    - {{ cdt('mesa-dri-drivers') }}  # [linux]
-    - {{ cdt('libselinux') }}  # [linux]
-    - {{ cdt('libxdamage') }}  # [linux]
-    - {{ cdt('libxxf86vm') }}  # [linux]
-    - {{ cdt('libxext') }}  # [linux]
+    - cmake >=3.16
+    - ninja
   host:
     - python
     - pip
+    - scikit-build-core
+    - libgl-devel  # [linux]
+    - libegl-devel  # [linux]
     - xorg-libxfixes  # [linux]
     - xorg-libx11  # [linux]
     - xorg-libxrandr  # [linux]
@@ -42,16 +40,14 @@ requirements:
   run:
     - python
     - numpy
+    - typing_extensions
     - xorg-libx11  # [linux]
 
 test:
   imports:
     - polyscope
-
-  # Could run more serious test like this, but the polyscope-py MANIFEST 
-  # currently does not include this test script.
-  #commands:
-    #- python test/polyscope_test.py backend=openGL_mock
+  commands:
+    - python -c "import polyscope as ps; ps.init('openGL_mock'); ps.shutdown()"
 
 about:
   home: https://polyscope.run
