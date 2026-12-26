@@ -6,11 +6,11 @@ package:
   version: {{ version }}
 
 source:
-  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  url: https://files.pythonhosted.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
   sha256: a530ce6fed1a2a793cd46f922faa30ca828dbb649327133c2b0f218352efb1c2
 
 build:
-  number: 0
+  number: 1
   skip: true  # [py<310]
   # Target polyscope_bindings only so nanobind stubgen doesn't try to import the
   # target .so during cross-compilation (e.g. osx_arm64 built on osx_64).
